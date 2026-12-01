@@ -36,6 +36,13 @@ export const FindAllOrdersQuerySchema = z.object({
 
 export type FindAllOrdersDto = z.infer<typeof FindAllOrdersQuerySchema>;
 
+export const PendingPickupsUntilTodayQuerySchema = z.object({
+    page: z.coerce.number("Página inválida").int("Página inválida").min(1, "Página inválida").optional(),
+    limit: z.coerce.number("Limite inválido").int("Limite inválido").min(1, "Limite inválido").max(100, "Limite inválido").optional(),
+}).strict();
+
+export type PendingPickupsUntilTodayQueryDto = z.infer<typeof PendingPickupsUntilTodayQuerySchema>;
+
 // CREATE ORDER DTO
 export const OrderPaymentMethodSchema = z.enum([
     "CASH",

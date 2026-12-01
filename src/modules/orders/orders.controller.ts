@@ -1,9 +1,10 @@
-import { Controller, Get, Post, Put } from "@nestjs/common";
+import { Controller, Delete, Get, Post, Put } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
 import { CreatedOrderResponseSchema, OrderDetailResponseSchema, OrderListResponseSchema } from "../swagger/response.schemas.js";
 import { ApiDoc, ApiProtected, ZodBody, ZodParam, ZodQuery } from "../swagger/zod-openapi.js";
-import { CreateOrderBodySchema, FindAllOrdersQuerySchema, OrderIdSchema, UpdateOrderBodySchema, type CreateOrderDto, type FindAllOrdersDto, type OrderIdDto, type UpdateOrderDto } from "./orders.dto.js";
+import { CreateOrderBodySchema, FindAllOrdersQuerySchema, OrderIdSchema, PendingPickupsUntilTodayQuerySchema, UpdateOrderBodySchema, type CreateOrderDto, type FindAllOrdersDto, type OrderIdDto, type PendingPickupsUntilTodayQueryDto, type UpdateOrderDto } from "./orders.dto.js";
 import { OrderService } from "./orders.service.js";
+import { Public } from "../auth/decorators/public.decorator.js";
 
 @ApiTags('Pedidos')
 @ApiProtected()
@@ -16,9 +17,45 @@ export class OrdersController {
         summary: 'Listar pedidos',
         ok: [OrderListResponseSchema, 'Pedidos encontrados. status e payment_method são enums.'],
     })
+
     async findAll(@ZodQuery(FindAllOrdersQuerySchema) query: FindAllOrdersDto) {
         const data = await this.orderService.findAll(query)
         return { message: 'Pedidos encontrados com sucesso', orders: data.orders, pagination: data.pagination }
+    }
+
+    @Get('delivery-today')
+    @ApiDoc({
+        summary: 'Buscar pedidos para entregar no dia de hoje.',
+        ok: [OrderListResponseSchema, 'Pedidos encontrados'],
+
+    })
+    async findDeliveryOrdersToday() {
+        const deliveryOrders = await this.orderService.findDeliveryToday()
+
+        return {
+            message: "Entregas de hoje listadas com sucesso!",
+            orders: deliveryOrders.orders,
+            pagination: deliveryOrders.pagination
+        }
+    }
+
+    @Get("pickup-today")
+    @ApiDoc({
+        summary: 'Buscar pedidos pendentes de retirada até hoje.',
+        description: 'Lista pedidos entregues ou aguardando retirada, com data de retirada até o dia atual.',
+        ok: [OrderListResponseSchema, 'Pedidos encontrados'],
+
+    })
+    async findPendingPickupsUntilToday(@ZodQuery(PendingPickupsUntilTodayQuerySchema) query: PendingPickupsUntilTodayQueryDto) {
+        const pendingPickups = await this.orderService.findPendingPickupsUntilToday(query)
+
+        console.log(pendingPickups)
+
+        return {
+            message: "Pedidos pendentes de retirada até hoje listados com sucesso!",
+            orders: pendingPickups.orders,
+            pagination: pendingPickups.pagination,
+        }
     }
 
     @Get(':id')
@@ -59,4 +96,6 @@ export class OrdersController {
         const order = await this.orderService.updateOne(id, body)
         return { message: 'Pedido atualizado com sucesso', order }
     }
+
+
 }

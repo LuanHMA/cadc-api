@@ -10,8 +10,10 @@ interface FindAllOrdersInput {
     search?: string
     delivery_date?: Date
     pickup_date?: Date
-    status?: OrderType
+    pickup_date_lte?: Date
+    status?: OrderType | OrderType[]
     sort?: "asc" | "desc"
+    sort_by?: "created_at" | "pickup_date"
 }
 
 interface CreateOrderInput {
@@ -61,13 +63,16 @@ export class OrdersRepository {
         status,
         delivery_date,
         pickup_date,
+        pickup_date_lte,
         sort = "desc",
+        sort_by = "created_at",
     }: FindAllOrdersInput) {
 
         const where: Prisma.OrderWhereInput = {
-            ...(status ? { status } : undefined),
+            ...(status ? { status: Array.isArray(status) ? { in: status } : status } : undefined),
             ...(delivery_date ? { delivery_date } : undefined),
             ...(pickup_date ? { pickup_date } : undefined),
+            ...(pickup_date_lte ? { pickup_date: { lte: pickup_date_lte } } : undefined),
             ...(search ? {
                 OR: [
                     { customer: { name: { contains: search, mode: "insensitive" } } },
@@ -76,39 +81,42 @@ export class OrdersRepository {
             } : undefined),
         }
 
-        const orders = await this.prisma.order.findMany({
-            where,
-            orderBy: {
-                created_at: sort,
-            },
-            skip: (page - 1) * limit,
-            take: limit,
-            include: {
-                customer: {
-                    select: {
-                        id: true,
-                        name: true,
-                        phone: true,
-                        street: true,
-                        house_number: true,
-                        complement: true,
-                        district: true,
+        const [orders, total] = await Promise.all([
+            this.prisma.order.findMany({
+                where,
+                orderBy: sort_by === "pickup_date"
+                    ? [{ pickup_date: sort }, { created_at: "asc" }]
+                    : { created_at: sort },
+                skip: (page - 1) * limit,
+                take: limit,
+                include: {
+                    customer: {
+                        select: {
+                            id: true,
+                            name: true,
+                            phone: true,
+                            street: true,
+                            house_number: true,
+                            complement: true,
+                            district: true,
+                        },
                     },
-                },
-                items: {
-                    select: {
-                        id: true,
-                        quantity: true,
-                        product: {
-                            select: {
-                                name: true,
-                                id: true
+                    items: {
+                        select: {
+                            id: true,
+                            quantity: true,
+                            product: {
+                                select: {
+                                    name: true,
+                                    id: true
+                                }
                             }
                         }
                     }
                 }
-            }
-        })
+            }),
+            this.prisma.order.count({ where }),
+        ])
 
         return {
             orders: orders.map(order => ({
@@ -123,7 +131,7 @@ export class OrdersRepository {
 
             })),
             pagination: {
-                total: orders.length,
+                total,
                 page,
                 limit,
             }

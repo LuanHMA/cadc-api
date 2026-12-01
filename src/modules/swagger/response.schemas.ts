@@ -106,13 +106,11 @@ export const OrderSummarySchema = z.object({
 
 export const OrderListResponseSchema = z.object({
     message,
-    orders: z.object({
-        orders: z.array(OrderSummarySchema),
-        pagination: z.object({
-            total: z.number().int(),
-            page: z.number().int(),
-            limit: z.number().int(),
-        }),
+    orders: z.array(OrderSummarySchema),
+    pagination: z.object({
+        total: z.number().int(),
+        page: z.number().int(),
+        limit: z.number().int(),
     }),
 });
 

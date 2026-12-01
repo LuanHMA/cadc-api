@@ -17,7 +17,11 @@ export class OrderService {
         private readonly productsService: ProductsService
     ) { }
 
-    async findAll(data: FindAllOrdersDto) {
+    async findAll(data: Omit<FindAllOrdersDto, "status"> & {
+        status?: FindAllOrdersDto["status"] | Order["status"][]
+        pickup_date_lte?: Date
+        sort_by?: "created_at" | "pickup_date"
+    }) {
         const orders = await this.ordersRepository.findAll(data)
         return orders
     }
@@ -92,6 +96,38 @@ export class OrderService {
         })
 
         return this.findOne(id)
+    }
+
+    async findDeliveryToday() {
+        const now = new Date()
+
+        const orderDate = new Date(
+            Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+        )
+
+        const deliveryToday = await this.findAll({
+            delivery_date: orderDate,
+            status: "PENDING_DELIVERY"
+        })
+
+        return deliveryToday
+    }
+
+    async findPendingPickupsUntilToday(data: { page?: number, limit?: number } = {}) {
+        const now = new Date()
+
+        const endOfToday = new Date(
+            Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999)
+        )
+
+        return this.findAll({
+            page: data.page,
+            limit: data.limit,
+            pickup_date_lte: endOfToday,
+            status: ["DELIVERED", "PENDING_PICKUP"],
+            sort_by: "pickup_date",
+            sort: "asc",
+        })
     }
 
     private reservesStock(status: Order['status']) {
