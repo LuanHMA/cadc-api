@@ -7,6 +7,8 @@ import { OrdersModule } from './modules/orders/orders.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { CustomersModule } from './modules/customers/customers.module.js';
 import { ProductsModule } from './modules/products/products.module.js';
+import { ScheduleModule } from '@nestjs/schedule';
+import { DashboardModule } from './modules/dashboard/dashboard.module.js';
 
 @Module({
   imports: [
@@ -14,12 +16,14 @@ import { ProductsModule } from './modules/products/products.module.js';
       isGlobal: true,
       validate: validateEnv
     }),
+    ScheduleModule.forRoot(), 
     PrismaModule,
     UsersModule,
     AuthModule,
     OrdersModule,
     CustomersModule,
     ProductsModule,
+    DashboardModule,
   ],
   controllers: [],
   providers: [],

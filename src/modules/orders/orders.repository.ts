@@ -257,6 +257,18 @@ export class OrdersRepository {
         return order
     }
 
+    async updateDeliveredOrdersDueForPickup(pickupDateBefore: Date) {
+        return this.prisma.order.updateMany({
+            where: {
+                status: "DELIVERED",
+                pickup_date: { lt: pickupDateBefore },
+            },
+            data: {
+                status: "PENDING_PICKUP",
+            },
+        })
+    }
+
     async delete(id: Order['id']) {
         await this.prisma.order.delete({
             where: {

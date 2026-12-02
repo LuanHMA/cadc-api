@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
+import { Cron, CronExpression } from "@nestjs/schedule";
 import { Prisma } from "../../database/generated/prisma/client.js";
 import { PrismaService } from "../../database/prisma.service.js";
 import { CustomersService } from "../customers/customers.service.js";
@@ -128,6 +129,16 @@ export class OrderService {
             sort_by: "pickup_date",
             sort: "asc",
         })
+    }
+
+    @Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT)
+    async updateDeliveredOrdersDueForPickup() {
+        const now = new Date()
+        const pickupDateBefore = new Date(
+            Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+        )
+
+        return this.ordersRepository.updateDeliveredOrdersDueForPickup(pickupDateBefore)
     }
 
     private reservesStock(status: Order['status']) {

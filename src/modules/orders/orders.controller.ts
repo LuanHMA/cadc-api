@@ -17,7 +17,6 @@ export class OrdersController {
         summary: 'Listar pedidos',
         ok: [OrderListResponseSchema, 'Pedidos encontrados. status e payment_method são enums.'],
     })
-
     async findAll(@ZodQuery(FindAllOrdersQuerySchema) query: FindAllOrdersDto) {
         const data = await this.orderService.findAll(query)
         return { message: 'Pedidos encontrados com sucesso', orders: data.orders, pagination: data.pagination }
