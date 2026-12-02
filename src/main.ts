@@ -1,11 +1,11 @@
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import cookieParser from 'cookie-parser';
+import { AppModule } from './app.module.js';
 import type { Env } from './config/env.js';
+import { setupSwagger } from './modules/swagger/setup-swagger.js';
 
 async function bootstrap() {
-  const { AppModule } = await import('./app.module.js');
-  const { setupSwagger } = await import('./modules/swagger/setup-swagger.js');
   const app = await NestFactory.create(AppModule);
 
   app.enableShutdownHooks();//enableShutdownHooks é um método que permite que a aplicação seja encerrada de forma correta em casos de shut down do servidor.
@@ -25,15 +25,4 @@ async function bootstrap() {
   console.log("Server is running on port ", port)
 }
 
-try {
-  await bootstrap();
-} catch (error) {
-  const message =
-    error instanceof Error ? `${error.name}: ${error.message}` : 'Unknown startup error';
-  const sanitizedMessage = message.replace(
-    /(postgres(?:ql)?:\/\/[^:@\s/]+:)[^@\s/]+@/gi,
-    '$1[redacted]@',
-  );
-  console.error(`[bootstrap] ${sanitizedMessage}`);
-  throw error;
-}
+await bootstrap();
