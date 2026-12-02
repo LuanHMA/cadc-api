@@ -25,6 +25,12 @@
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts"
   },
+  "allowScripts": {
+    "@prisma/engines@7.10.1": true,
+    "@scarf/scarf": false,
+    "bcrypt@6.0.0": true,
+    "prisma@7.10.1": true
+  },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
     "@nestjs/config": "^12.0.1",
