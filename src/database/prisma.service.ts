@@ -12,6 +12,7 @@ export class PrismaService
   constructor(configService: ConfigService<Env, true>) {
     const adapter = new PrismaPg({
       connectionString: configService.get('DATABASE_URL', { infer: true }),
+      ssl: true
     });
     super({ adapter });
   }
