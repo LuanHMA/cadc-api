@@ -4,6 +4,7 @@ import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module.js';
 import type { Env } from './config/env.js';
 import { setupSwagger } from './modules/swagger/setup-swagger.js';
+import { RequestMethod } from '@nestjs/common';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -16,12 +17,15 @@ async function bootstrap() {
     origin: config.get('WEB_ORIGIN', { infer: true }),
     credentials: true,
   })
-  
-  app.setGlobalPrefix('api')
+
+  app.getHttpAdapter().getInstance().set('trust proxy', 1);
+
+  app.setGlobalPrefix('api', { exclude: [{ path: "/", method: RequestMethod.GET }] })
   app.use(cookieParser());
   setupSwagger(app);
   const port = process.env.PORT ?? 3000
   await app.listen(port);
+
   console.log("Server is running on port ", port)
 }
 

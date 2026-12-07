@@ -9,6 +9,7 @@ import { CustomersModule } from './modules/customers/customers.module.js';
 import { ProductsModule } from './modules/products/products.module.js';
 import { ScheduleModule } from '@nestjs/schedule';
 import { DashboardModule } from './modules/dashboard/dashboard.module.js';
+import { AppController } from './app.controller.js';
 
 @Module({
   imports: [
@@ -25,7 +26,7 @@ import { DashboardModule } from './modules/dashboard/dashboard.module.js';
     ProductsModule,
     DashboardModule,
   ],
-  controllers: [],
+  controllers: [AppController],
   providers: [],
 })
 export class AppModule {}
