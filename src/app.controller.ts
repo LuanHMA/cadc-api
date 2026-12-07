@@ -4,10 +4,10 @@ import { Public } from "./modules/auth/decorators/public.decorator.js";
 @Public()
 @Controller()
 export class AppController {
-    constructor() {}
+    constructor() { }
 
     @Get()
-    getRoot(){
+    getRoot() {
         return { message: "CADC API is running" }
     }
 }

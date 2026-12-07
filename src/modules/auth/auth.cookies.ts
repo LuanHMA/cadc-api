@@ -4,7 +4,7 @@ import type { CookieOptions, Request, Response } from "express";
 import type { Env } from "../../config/env.js";
 import type { AuthTokens } from "./types/auth-tokens.js";
 
-const ACCESS_TOKEN_COOKIE = 'access_toke';
+const ACCESS_TOKEN_COOKIE = 'access_token';
 const REFRESH_TOKEN_COOKIE = 'refresh_token';
 
 const ACCESS_TOKEN_PATH = '/';
@@ -51,10 +51,12 @@ export class AuthCookies {
     }
 
     private baseOptions(path: string): CookieOptions {
+        const isProduction = this.config.get('NODE_ENV', { infer: true }) === 'production';
+
         return {
             httpOnly: true,
-            secure: this.config.get('NODE_ENV', { infer: true }) === 'production',
-            sameSite: 'strict',
+            secure: isProduction,
+            sameSite: isProduction ? 'none' : 'strict',
             path,
         };
     }
