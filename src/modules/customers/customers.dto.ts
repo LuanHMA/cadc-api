@@ -10,7 +10,7 @@ export type CustomerIdDto = z.infer<typeof CustomerIdSchema>;
 // CREATE CUSTOMER DTO
 export const CreateCustomerBodySchema = z.object({
     name: z.string("Nome é obrigatório").min(1).max(255),
-    phone: z.string("Telefone é obrigatório").regex(/^\d{11}$/, "Telefone deve ter 11 dígitos"),
+    phone: z.string("Telefone é obrigatório").regex(/^\d{11}$/, "Telefone deve ter 11 dígitos").optional(),
     street: z.string("Endereço é obrigatório").min(1).max(255),
     district: z.string("Bairro é obrigatório").min(1).max(255),
     house_number: z.string("Número da casa é obrigatório").min(1).max(999),
