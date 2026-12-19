@@ -64,6 +64,12 @@ export const CreateOrderBodySchema = z.object({
     delivery_date: dateFromInput("Data de entrega inválida"),
     pickup_date: dateFromInput("Data de retirada inválida"),
     payment_method: OrderPaymentMethodSchema,
+    address: z.object({
+        street: z.string("Endereço é obrigatório").min(1).max(255),
+        district: z.string("Bairro é obrigatório").min(1).max(255),
+        house_number: z.string("Número da casa é obrigatório").min(1).max(999),
+        complement: z.string("Complemento é opcional").nullable(),
+    }),
     observations: z.string("Observações inválidas").optional(),
     items: z.array(OrderItemBodySchema).min(1, "O pedido deve ter ao menos um item"),
 }).strict();

@@ -1,7 +1,7 @@
 export interface Customer {
     id: string
     name: string
-    phone: string
+    phone: string | null
     street: string
     house_number: string
     complement: string | null

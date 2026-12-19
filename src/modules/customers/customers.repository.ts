@@ -61,7 +61,7 @@ export class CustomersRepository {
         }
     }
 
-    async findByPhone(phone: Customer['phone']) {
+    async findByPhone(phone: string) {
         const customer = await this.prisma.customer.findUnique({
             where: {
                 phone,

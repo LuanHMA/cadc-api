@@ -32,14 +32,17 @@ export class CustomersService {
     }
 
     async create(data: CreateCustomerDto) {
-        const customerExists = await this.customersRepository.findByPhone(data.phone)
-
-        if (customerExists) {
-            throw new ConflictException('Já existe um cliente com este telefone')
+        if(data.phone){
+            const customerExists = await this.customersRepository.findByPhone(data.phone)
+    
+            if (customerExists) {
+                throw new ConflictException('Já existe um cliente com este telefone')
+            }
         }
+
         const customer = await this.customersRepository.create({
             name: data.name,
-            phone: data.phone,
+            phone: data.phone ?? null,
             street: data.street,
             house_number: data.house_number,
             complement: data.complement ?? null,
