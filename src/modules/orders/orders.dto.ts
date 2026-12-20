@@ -67,7 +67,7 @@ export const CreateOrderBodySchema = z.object({
     address: z.object({
         street: z.string("Endereço é obrigatório").min(1).max(255),
         district: z.string("Bairro é obrigatório").min(1).max(255),
-        house_number: z.string("Número da casa é obrigatório").min(1).max(999),
+        house_number: z.string("Número da casa é obrigatório").min(1).max(999).optional(),
         complement: z.string("Complemento é opcional").nullable(),
     }),
     observations: z.string("Observações inválidas").optional(),

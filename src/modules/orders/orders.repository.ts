@@ -21,6 +21,12 @@ interface CreateOrderInput {
     delivery_date: Date,
     pickup_date: Date,
     status: OrderType,
+    address: {
+        street: string,
+        district: string
+        house_number: number | null,
+        complement: string | null
+    },
     payment_method: OrderPaymentMethod,
     total_price: number,
     observations?: string,
@@ -193,7 +199,8 @@ export class OrdersRepository {
         payment_method,
         total_price,
         observations,
-        items
+        items,
+        address
     }: CreateOrderInput, tx: Prisma.TransactionClient = this.prisma) {
         const order = await tx.order.create({
             data: {
@@ -201,6 +208,11 @@ export class OrdersRepository {
                 delivery_date,
                 pickup_date,
                 status,
+                district: address.district,
+                house_number: address.house_number ?? null,
+
+                street: address.street,
+                complement: address.complement ?? null,
                 payment_method,
                 total_price,
                 observations: observations ?? null,
