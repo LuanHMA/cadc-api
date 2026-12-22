@@ -22,8 +22,7 @@ export const OrderTypeSchema = z.enum([
     "DELIVERED",
     "PENDING_PICKUP",
     "COMPLETED",
-    "CANCELLED",
-    "NO_PAID"
+    "CANCELLED"
 ]).describe(
     "Status do pedido: PENDING_DELIVERY (aguardando entrega), DELIVERED (entregue), PENDING_PICKUP (aguardando retirada), COMPLETED (concluído), CANCELLED (cancelado)",
 );

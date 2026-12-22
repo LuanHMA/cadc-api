@@ -75,7 +75,9 @@ export class OrdersRepository {
     }: FindAllOrdersInput) {
 
         const where: Prisma.OrderWhereInput = {
-            ...(status ? { status: Array.isArray(status) ? { in: status } : status } : undefined),
+            ...(status ? {
+                status: Array.isArray(status) ? { in: status } : status,
+            } : undefined),
             ...(delivery_date ? { delivery_date } : undefined),
             ...(pickup_date ? { pickup_date } : undefined),
             ...(pickup_date_lte ? { pickup_date: { lte: pickup_date_lte } } : undefined),
