@@ -4,6 +4,13 @@ import { ProductIdSchema, type ProductStockItemDto } from "../products/products.
 const dateFromInput = (message: string) =>
     z.iso.date(message).transform((value) => new Date(`${value}T00:00:00.000Z`));
 
+const houseNumberSchema = z
+    .string("Número da casa é obrigatório")
+    .regex(/^\d+$/, "Número da casa inválido")
+    .transform(Number)
+    .pipe(z.number().int().min(1).max(999))
+    .describe("Número da casa informado como texto numérico, entre 1 e 999.");
+
 // ORDER ID DTO
 export const OrderIdSchema = z.string("ID do pedido inválido").uuid("ID do pedido inválido");
 
@@ -67,7 +74,7 @@ export const CreateOrderBodySchema = z.object({
     address: z.object({
         street: z.string("Endereço é obrigatório").min(1).max(255),
         district: z.string("Bairro é obrigatório").min(1).max(255),
-        house_number: z.string("Número da casa é obrigatório").min(1).max(999).optional(),
+        house_number: houseNumberSchema.optional(),
         complement: z.string("Complemento é opcional").nullable(),
     }),
     observations: z.string("Observações inválidas").optional(),

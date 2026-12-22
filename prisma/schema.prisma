@@ -52,10 +52,10 @@ model Customer {
   id           String   @id @default(uuid())
   name         String
   phone        String?  @unique
-  street       String
+  street       String?
   house_number Int?
   complement   String?
-  district     String
+  district     String?
   created_at   DateTime @default(now())
   updated_at   DateTime @updatedAt
   orders       Order[]

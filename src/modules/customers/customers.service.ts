@@ -43,10 +43,10 @@ export class CustomersService {
         const customer = await this.customersRepository.create({
             name: data.name,
             phone: data.phone ?? null,
-            street: data.street,
-            house_number: data.house_number,
+            street: data.street ?? null,
+            house_number: data.house_number ?? null,
             complement: data.complement ?? null,
-            district: data.district,
+            district: data.district ?? null,
         })
 
         return customer

@@ -4,6 +4,9 @@ import { ProductIdSchema } from "../products/products.dto.js";
 
 const dateTime = z.iso.datetime();
 const message = z.string();
+const houseNumberResponse = z.number().int().min(-2147483648).max(2147483647).nullable()
+    .describe("Número da casa como inteiro, ou null quando não informado");
+const optionalAddressTextResponse = z.string().nullable();
 
 export const PublicUserSchema = z.object({
     id: z.uuid(),
@@ -46,11 +49,11 @@ export const ProductItemResponseSchema = z.object({
 export const CustomerResponseSchema = z.object({
     id: z.uuid(),
     name: z.string(),
-    phone: z.string(),
-    street: z.string(),
-    house_number: z.string(),
+    phone: z.string().nullable(),
+    street: optionalAddressTextResponse,
+    house_number: houseNumberResponse,
     complement: z.string().nullable(),
-    district: z.string(),
+    district: optionalAddressTextResponse,
     created_at: dateTime,
     updated_at: dateTime,
 });
@@ -83,11 +86,11 @@ export const CustomerDetailResponseSchema = z.object({
 const orderCustomerSummarySchema = z.object({
     id: z.uuid(),
     name: z.string(),
-    phone: z.string(),
-    street: z.string(),
-    house_number: z.string(),
+    phone: z.string().nullable(),
+    street: optionalAddressTextResponse,
+    house_number: houseNumberResponse,
     complement: z.string().nullable(),
-    district: z.string(),
+    district: optionalAddressTextResponse,
 });
 
 export const OrderSummarySchema = z.object({
@@ -127,11 +130,11 @@ export const OrderDetailSchema = z.object({
     updated_at: dateTime,
     customer: z.object({
         name: z.string(),
-        phone: z.string(),
-        street: z.string(),
-        house_number: z.string(),
+        phone: z.string().nullable(),
+        street: optionalAddressTextResponse,
+        house_number: houseNumberResponse,
         complement: z.string().nullable(),
-        district: z.string(),
+        district: optionalAddressTextResponse,
     }),
     items: z.array(z.object({
         product_id: ProductIdSchema,

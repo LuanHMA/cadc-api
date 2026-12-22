@@ -2,10 +2,10 @@ export interface Customer {
     id: string
     name: string
     phone: string | null
-    street: string
-    house_number: string
+    street: string | null
+    house_number: number | null
     complement: string | null
-    district: string
+    district: string | null
     created_at: Date
     updated_at: Date
 }

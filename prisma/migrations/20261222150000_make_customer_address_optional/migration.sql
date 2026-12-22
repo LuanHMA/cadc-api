@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "Customer"
+ALTER COLUMN "street" DROP NOT NULL,
+ALTER COLUMN "district" DROP NOT NULL;

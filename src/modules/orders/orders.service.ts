@@ -161,6 +161,10 @@ export class OrderService {
     private async createPendingOrder({ order, totalPrice, productItems }: CreatePendingOrderDto, tx: Prisma.TransactionClient) {
         const pendingOrder = await this.ordersRepository.create({
             ...order,
+            address: {
+                ...order.address,
+                house_number: order.address.house_number ?? null,
+            },
             status: "PENDING_DELIVERY",
             total_price: totalPrice,
             items: this.toOrderItems(productItems),

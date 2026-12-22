@@ -1,5 +1,22 @@
 import z from "zod";
 
+const houseNumberSchema = z
+    .string("Número da casa é obrigatório")
+    .regex(/^\d+$/, "Número da casa inválido")
+    .transform(Number)
+    .pipe(z.number().int().min(1).max(999))
+    .describe("Número da casa informado como texto numérico, entre 1 e 999.");
+
+const optionalAddressTextSchema = (label: string) =>
+    z.string(`${label} inválido`).min(1, `${label} não pode ser vazio`).max(255, `${label} deve ter no máximo 255 caracteres`).nullable().optional();
+
+const optionalAddressSchema = {
+    street: optionalAddressTextSchema("Endereço"),
+    district: optionalAddressTextSchema("Bairro"),
+    house_number: houseNumberSchema.nullable().optional(),
+    complement: z.string("Complemento inválido").nullable().optional(),
+};
+
 export const CustomerIdSchema = z.object({
     id: z.string("ID é obrigatório").uuid("ID deve ser um UUID válido"),
 });
@@ -11,10 +28,7 @@ export type CustomerIdDto = z.infer<typeof CustomerIdSchema>;
 export const CreateCustomerBodySchema = z.object({
     name: z.string("Nome é obrigatório").min(1).max(255),
     phone: z.string("Telefone é obrigatório").regex(/^\d{11}$/, "Telefone deve ter 11 dígitos").optional(),
-    street: z.string("Endereço é obrigatório").min(1).max(255),
-    district: z.string("Bairro é obrigatório").min(1).max(255),
-    house_number: z.string("Número da casa é obrigatório").min(1).max(999),
-    complement: z.string("Complemento é opcional").nullable(),
+    ...optionalAddressSchema,
 });
 
 export type CreateCustomerDto = z.infer<typeof CreateCustomerBodySchema>;
@@ -22,10 +36,7 @@ export type CreateCustomerDto = z.infer<typeof CreateCustomerBodySchema>;
 export const UpdateCustomerBodySchema = z.object({
     name: z.string("Nome é obrigatório").min(1).max(255).optional(),
     phone: z.string("Telefone é obrigatório").min(1).optional(),
-    street: z.string("Endereço é obrigatório").min(1).max(255),
-    district: z.string("Bairro é obrigatório").min(1).max(255),
-    house_number: z.string("Número da casa é obrigatório").min(1).max(999),
-    complement: z.string("Complemento é opcional").nullable(),
+    ...optionalAddressSchema,
 });
 
 export type UpdateCustomerDto = z.infer<typeof UpdateCustomerBodySchema>;

@@ -219,7 +219,7 @@ export class OrdersRepository {
                 items: {
                     create: items.map((item) => ({
                         product_id: item.product_id,
-                        quantity: item.quantity,
+                        quantity: item.quantity, 
                         unit_price: item.unit_price,
                         subtotal: item.subtotal,
                     })),

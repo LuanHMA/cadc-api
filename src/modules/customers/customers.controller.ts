@@ -33,7 +33,7 @@ export class CustomersController {
     @Post()
     @ApiDoc({
         summary: 'Criar cliente',
-        description: 'O endereço é rua, número da casa, bairro e complemento opcional.',
+        description: 'Os campos de endereço são opcionais. Rua e bairro, quando enviados, devem conter de 1 a 255 caracteres; o número deve ser texto numérico entre 1 e 999.',
         created: CustomerItemResponseSchema,
         conflict: 'Já existe um cliente com este telefone',
     })
@@ -45,7 +45,7 @@ export class CustomersController {
     @Put(':id')
     @ApiDoc({
         summary: 'Atualizar cliente',
-        description: 'Rua, número da casa e bairro são obrigatórios. O complemento é opcional.',
+        description: 'Todos os campos de endereço são opcionais. Os valores enviados são validados; use null para limpar um campo.',
         ok: CustomerItemResponseSchema,
         notFound: 'Cliente não encontrado',
     })
