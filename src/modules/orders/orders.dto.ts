@@ -23,6 +23,7 @@ export const OrderTypeSchema = z.enum([
     "PENDING_PICKUP",
     "COMPLETED",
     "CANCELLED",
+    "NO_PAID"
 ]).describe(
     "Status do pedido: PENDING_DELIVERY (aguardando entrega), DELIVERED (entregue), PENDING_PICKUP (aguardando retirada), COMPLETED (concluído), CANCELLED (cancelado)",
 );
@@ -57,6 +58,7 @@ export const OrderPaymentMethodSchema = z.enum([
     "DEBIT_CARD",
     "PIX",
     "OTHER",
+    "NO_PAID"
 ]).describe(
     "Forma de pagamento: CASH (dinheiro), CREDIT_CARD (cartão de crédito), DEBIT_CARD (cartão de débito), PIX, OTHER (outro)",
 );

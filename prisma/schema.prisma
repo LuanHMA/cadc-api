@@ -75,6 +75,7 @@ enum OrderPaymentMethod {
   DEBIT_CARD
   PIX
   OTHER
+  NO_PAID
 }
 
 model Order {

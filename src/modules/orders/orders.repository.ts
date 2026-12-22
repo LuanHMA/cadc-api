@@ -127,6 +127,10 @@ export class OrdersRepository {
         return {
             orders: orders.map(order => ({
                 ...order,
+                street: order.street,
+                house_number: order.house_number,
+                complement: order.complement,
+                district: order.district,
                 items: order.items.map((item) => (
                     {
                         type: item.product.id,
@@ -219,7 +223,7 @@ export class OrdersRepository {
                 items: {
                     create: items.map((item) => ({
                         product_id: item.product_id,
-                        quantity: item.quantity, 
+                        quantity: item.quantity,
                         unit_price: item.unit_price,
                         subtotal: item.subtotal,
                     })),

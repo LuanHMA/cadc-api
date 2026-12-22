@@ -1,10 +1,10 @@
 import { ProductType } from "../products/products.entities.js"
 
-export type OrderType = 
-    | "PENDING_DELIVERY" 
-    | "DELIVERED" 
-    | "PENDING_PICKUP" 
-    | "COMPLETED" 
+export type OrderType =
+    | "PENDING_DELIVERY"
+    | "DELIVERED"
+    | "PENDING_PICKUP"
+    | "COMPLETED"
     | "CANCELLED"
 
 
@@ -14,6 +14,7 @@ export type OrderPaymentMethod =
     | "DEBIT_CARD"
     | "PIX"
     | "OTHER"
+    | "NO_PAID"
 
 export interface Order {
     id: string
