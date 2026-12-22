@@ -57,7 +57,7 @@ $ npm run test:e2e
 $ npm run test:cov
 ```
 
-## Seed the administrator account
+## Seed the administrator account and products
 
 Set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in your environment, then run:
 
@@ -65,7 +65,7 @@ Set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in your environment, then 
 $ npm run prisma:seed
 ```
 
-The seed creates the configured user only if the email does not already exist. It hashes the password and does not change an existing account.
+The seed creates the configured user only if the email does not already exist. It hashes the password and does not change an existing account. It also creates the Mesa, Cadeira, and KIT products if they do not exist; the initial Mesa and Cadeira stock is zero. The KIT is composed of one table and four chairs, so its total and available stock are recalculated from those products whenever the seed runs. Product prices start at R$ 3,00 for each table or chair and R$ 10,00 for the KIT, following the prices documented for the rental catalog.
 
 ## Deployment
 
