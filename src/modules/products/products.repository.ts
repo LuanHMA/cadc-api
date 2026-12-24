@@ -6,12 +6,21 @@ import { Product } from "./products.entities.js";
 type UpdateProductData = Partial<Omit<Product, 'id' | 'created_at' | 'updated_at' | 'name'>>
 type ProductRecord = Prisma.ProductGetPayload<{}>
 
+export interface StockReservation {
+    delivery_date: Date
+    pickup_date: Date
+    items: {
+        product_id: Product['id']
+        quantity: number
+    }[]
+}
+
 @Injectable()
 export class ProductsRepository {
     constructor(private readonly prisma: PrismaService) { }
 
-    async findAll() {
-        const products = await this.prisma.product.findMany({
+    async findAll(tx: Prisma.TransactionClient = this.prisma) {
+        const products = await tx.product.findMany({
             orderBy: {
                 name: 'asc'
             }
@@ -31,6 +40,36 @@ export class ProductsRepository {
         }
 
         return this.toEntity(product)
+    }
+
+    async findStockReservations(
+        startDate?: Date,
+        endDateExclusive?: Date,
+        excludeOrderId?: string,
+        tx: Prisma.TransactionClient = this.prisma,
+    ): Promise<StockReservation[]> {
+        const orders = await tx.order.findMany({
+            where: {
+                status: { not: "CANCELLED" },
+                ...(startDate || endDateExclusive ? {
+                    ...(endDateExclusive ? { delivery_date: { lt: endDateExclusive } } : {}),
+                    ...(startDate ? { pickup_date: { gte: startDate } } : {}),
+                } : {}),
+                ...(excludeOrderId ? { id: { not: excludeOrderId } } : {}),
+            },
+            select: {
+                delivery_date: true,
+                pickup_date: true,
+                items: {
+                    select: {
+                        product_id: true,
+                        quantity: true,
+                    },
+                },
+            },
+        })
+
+        return orders
     }
 
     async setQuantities(
@@ -55,29 +94,6 @@ export class ProductsRepository {
         })
 
         return this.toEntity(product)
-    }
-
-    async decrementDisponibleStock(id: Product['id'], quantity: number, tx: Prisma.TransactionClient = this.prisma): Promise<boolean> {
-        const { count } = await tx.product.updateMany({
-            where: {
-                id,
-                disponible_stock: { gte: quantity },
-            },
-            data: {
-                disponible_stock: { decrement: quantity },
-            },
-        })
-
-        return count > 0
-    }
-
-    async incrementDisponibleStock(id: Product['id'], quantity: number, tx: Prisma.TransactionClient = this.prisma): Promise<void> {
-        await tx.product.update({
-            where: { id },
-            data: {
-                disponible_stock: { increment: quantity },
-            },
-        })
     }
 
     private toEntity(product: ProductRecord): Product {

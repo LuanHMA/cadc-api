@@ -1,10 +1,9 @@
-import { Controller, Delete, Get, Post, Put } from "@nestjs/common";
+import { Controller, Get, Post, Put } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
 import { CreatedOrderResponseSchema, OrderDetailResponseSchema, OrderListResponseSchema } from "../swagger/response.schemas.js";
 import { ApiDoc, ApiProtected, ZodBody, ZodParam, ZodQuery } from "../swagger/zod-openapi.js";
 import { CreateOrderBodySchema, FindAllOrdersQuerySchema, OrderIdSchema, PendingPickupsUntilTodayQuerySchema, UpdateOrderBodySchema, type CreateOrderDto, type FindAllOrdersDto, type OrderIdDto, type PendingPickupsUntilTodayQueryDto, type UpdateOrderDto } from "./orders.dto.js";
 import { OrderService } from "./orders.service.js";
-import { Public } from "../auth/decorators/public.decorator.js";
 
 @ApiTags('Pedidos')
 @ApiProtected()

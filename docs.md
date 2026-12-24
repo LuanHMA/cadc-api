@@ -25,6 +25,8 @@ O sistema tem como objetivo automatizar e organizar o processo de atendimento, p
 ### Regras de Estoque e Status
 * **Mesa na Rua:** Item entregue ao cliente e ainda não recolhido.
 * **Estoque Disponível:** Total do Estoque Físico - Itens Atualmente Alugados (na rua).
+* **Reservas por período:** O estoque é reservado da data de entrega até a data de recolhimento, inclusive. Os itens voltam a contar como disponíveis no dia seguinte ao recolhimento.
+* **Agendamento futuro:** A criação e a alteração de pedidos verificam a disponibilidade em cada dia do período, considerando outras reservas ativas, em vez de bloquear produtos apenas pelo estoque disponível hoje.
 
 ---
 
@@ -134,6 +136,10 @@ CREATE INDEX idx_pedidos_status ON pedidos(status);
    * Indicação em tempo real de quantas mesas/cadeiras estão disponíveis na loja para novos aluguéis.
 3. **Avisos e Alertas:**
    * Destaque para pedidos com recolhimento em atraso (passaram da data e não foram finalizados).
+
+### D. Consulta de Estoque por Mês
+* A API `GET /products/stock-calendar?month={mes}&year={ano}` retorna, para cada produto, o estoque disponível em cada dia do mês selecionado.
+* Reservas canceladas não ocupam estoque; pedidos concluídos continuam considerados até o dia de recolhimento, inclusive.
 
 ---
 

@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { Cron, CronExpression } from "@nestjs/schedule";
 import { Prisma } from "../../database/generated/prisma/client.js";
 import { PrismaService } from "../../database/prisma.service.js";
@@ -41,14 +41,24 @@ export class OrderService {
         await this.customersService.findUnique(data.customer_id) // Verifica se o cliente existe
 
         return this.prisma.$transaction(async tx => {
-            const productItems = await this.productsService.removeStock(this.toStockMovements(data.items), tx)
+            const stockItems = this.toStockMovements(data.items)
+            await this.productsService.validateStockAvailability(
+                stockItems,
+                data.delivery_date,
+                data.pickup_date,
+                tx,
+            )
+            const productItems = await this.productsService.loadStockItems(stockItems, tx)
 
-            return this.createPendingOrder({
+            const order = await this.createPendingOrder({
                 order: data,
                 totalPrice: this.calculateTotalPrice(productItems),
                 productItems,
             }, tx)
-        })
+
+            await this.productsService.refreshAvailableStock(tx)
+            return order
+        }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
     }
 
     async updateOne(id: Order['id'], data: UpdateOrderDto) {
@@ -63,24 +73,32 @@ export class OrderService {
         }
 
         const nextStatus = data.status ?? order.status
-        const holdsStock = this.reservesStock(order.status)
         const willHoldStock = this.reservesStock(nextStatus)
         const itemsChanged = data.items !== undefined
 
         const currentItems = order.items.map(item => ({ id: item.product_id, quantity: item.quantity }))
         const nextItems = data.items ? this.toStockMovements(data.items) : currentItems
+        const nextDeliveryDate = data.delivery_date ?? order.delivery_date
+        const nextPickupDate = data.pickup_date ?? order.pickup_date
+
+        if (nextPickupDate < nextDeliveryDate) {
+            throw new BadRequestException('A data de retirada deve ser igual ou posterior à data de entrega')
+        }
 
         await this.prisma.$transaction(async tx => {
-            if (holdsStock && (itemsChanged || !willHoldStock)) {
-                await this.productsService.addStock(currentItems, tx)
+            if (willHoldStock) {
+                await this.productsService.validateStockAvailability(
+                    nextItems,
+                    nextDeliveryDate,
+                    nextPickupDate,
+                    tx,
+                    id,
+                )
             }
 
             let productItems: ProductStockItemDto[] | undefined
 
-            if (willHoldStock && (itemsChanged || !holdsStock)) {
-                const reservedItems = await this.productsService.removeStock(nextItems, tx)
-                productItems = itemsChanged ? reservedItems : undefined
-            } else if (itemsChanged) {
+            if (itemsChanged) {
                 productItems = await this.productsService.loadStockItems(nextItems, tx)
             }
 
@@ -94,7 +112,8 @@ export class OrderService {
                 total_price: productItems ? this.calculateTotalPrice(productItems) : undefined,
                 items: productItems ? this.toOrderItems(productItems) : undefined,
             }, tx)
-        })
+            await this.productsService.refreshAvailableStock(tx)
+        }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
 
         return this.findOne(id)
     }
@@ -103,7 +122,7 @@ export class OrderService {
         const now = new Date()
 
         const orderDate = new Date(
-            Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+            Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
         )
 
         const deliveryToday = await this.findAll({
@@ -118,7 +137,7 @@ export class OrderService {
         const now = new Date()
 
         const endOfToday = new Date(
-            Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999)
+            Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 23, 59, 59, 999)
         )
 
         return this.findAll({
@@ -135,14 +154,16 @@ export class OrderService {
     async updateDeliveredOrdersDueForPickup() {
         const now = new Date()
         const pickupDateBefore = new Date(
-            Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+            Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1)
         )
 
-        return this.ordersRepository.updateDeliveredOrdersDueForPickup(pickupDateBefore)
+        const updatedOrders = await this.ordersRepository.updateDeliveredOrdersDueForPickup(pickupDateBefore)
+        await this.productsService.refreshAvailableStock()
+        return updatedOrders
     }
 
     private reservesStock(status: Order['status']) {
-        return status !== "CANCELLED" && status !== "COMPLETED"
+        return status !== "CANCELLED"
     }
 
     private toStockMovements(items: CreateOrderDto['items']): StockMovementDto[] {

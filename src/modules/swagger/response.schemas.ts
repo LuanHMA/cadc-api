@@ -41,6 +41,21 @@ export const ProductListResponseSchema = z.object({
     products: z.array(ProductResponseSchema),
 });
 
+export const StockCalendarResponseSchema = z.object({
+    message,
+    month: z.number().int().min(1).max(12),
+    year: z.number().int(),
+    products: z.array(z.object({
+        id: ProductIdSchema,
+        name: z.string(),
+        stock: z.number().int(),
+        days: z.array(z.object({
+            date: z.iso.date(),
+            disponible_stock: z.number().int(),
+        })),
+    })),
+});
+
 export const ProductItemResponseSchema = z.object({
     message,
     product: ProductResponseSchema,

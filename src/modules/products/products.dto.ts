@@ -17,6 +17,13 @@ export const ProductIdSchema = z.enum(["TABLE", "CHAIR", "KIT"], "Produto invál
 
 export type ProductIdDto = z.infer<typeof ProductIdSchema>;
 
+export const StockCalendarQuerySchema = z.object({
+    month: z.coerce.number("Mês inválido").int("Mês inválido").min(1, "Mês inválido").max(12, "Mês inválido"),
+    year: z.coerce.number("Ano inválido").int("Ano inválido").min(1900, "Ano inválido").max(9999, "Ano inválido"),
+}).strict();
+
+export type StockCalendarQueryDto = z.infer<typeof StockCalendarQuerySchema>;
+
 // STOCK BODY DTO
 export const StockBodySchema = z.object({
     chairs: z.object({

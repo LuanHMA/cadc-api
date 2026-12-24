@@ -1,8 +1,8 @@
 import { Controller, Get, Put } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
-import { ProductItemResponseSchema, ProductListResponseSchema } from "../swagger/response.schemas.js";
-import { ApiDoc, ApiProtected, ZodBody, ZodParam } from "../swagger/zod-openapi.js";
-import { type ProductIdDto, ProductIdSchema, UpdateProductBodySchema, type UpdateProductDto } from "./products.dto.js";
+import { ProductItemResponseSchema, ProductListResponseSchema, StockCalendarResponseSchema } from "../swagger/response.schemas.js";
+import { ApiDoc, ApiProtected, ZodBody, ZodParam, ZodQuery } from "../swagger/zod-openapi.js";
+import { type ProductIdDto, ProductIdSchema, StockCalendarQuerySchema, type StockCalendarQueryDto, UpdateProductBodySchema, type UpdateProductDto } from "./products.dto.js";
 import { ProductsService } from "./products.service.js";
 
 @ApiTags('Produtos')
@@ -19,6 +19,18 @@ export class ProductsController {
     async findAll() {
         const products = await this.productsService.findAll()
         return { message: 'Produtos encontrados com sucesso', products }
+    }
+
+    @Get('stock-calendar')
+    @ApiDoc({
+        summary: 'Consultar estoque disponível por dia do mês',
+        description: 'Uma reserva ocupa o estoque desde a entrega até a retirada, inclusive. O estoque volta a ficar disponível no dia seguinte à retirada.',
+        ok: StockCalendarResponseSchema,
+        badRequest: 'Mês ou ano inválido',
+    })
+    async getStockCalendar(@ZodQuery(StockCalendarQuerySchema) query: StockCalendarQueryDto) {
+        const calendar = await this.productsService.getStockCalendar(query.month, query.year)
+        return { message: 'Estoque mensal consultado com sucesso', ...calendar }
     }
 
     @Get(':id')

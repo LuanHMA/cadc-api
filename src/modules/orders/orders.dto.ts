@@ -80,7 +80,13 @@ export const CreateOrderBodySchema = z.object({
     }),
     observations: z.string("Observações inválidas").optional(),
     items: z.array(OrderItemBodySchema).min(1, "O pedido deve ter ao menos um item"),
-}).strict();
+}).strict().refine(
+    ({ delivery_date, pickup_date }) => pickup_date >= delivery_date,
+    {
+        message: "A data de retirada deve ser igual ou posterior à data de entrega",
+        path: ["pickup_date"],
+    },
+);
 
 export type CreateOrderDto = z.infer<typeof CreateOrderBodySchema>;
 
